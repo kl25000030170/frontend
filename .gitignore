@@ -1,0 +1,9 @@
+.metadata/
+frontend_V3/
+**/.DS_Store
+**/target/
+**/venv/
+**/__pycache__/
+**/.vscode/
+**/.settings/
+*.zip
