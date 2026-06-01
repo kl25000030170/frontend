@@ -146,6 +146,7 @@ public class UserController {
                 existingUser.setFullname(userDetails.getFullname());
                 existingUser.setEmail(userDetails.getEmail());
                 existingUser.setPassword(userDetails.getPassword());
+                existingUser.setPhone(userDetails.getPhone());
                 existingUser.setRole(userDetails.getRole());
                 existingUser.setStatus(userDetails.getStatus());
                 userRepository.save(existingUser);
