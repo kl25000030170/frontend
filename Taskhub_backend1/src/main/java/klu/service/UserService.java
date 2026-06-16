@@ -113,19 +113,26 @@ public class UserService {
 
             } else {
 
-                String token =
-                        jwtService.generateToken(
-                                existingUser.getEmail()
-                        );
+                 String token =
+                         jwtService.generateToken(
+                                 existingUser.getEmail(),
+                                 existingUser.getId(),
+                                 existingUser.getRole()
+                         );
 
-                response.put("code", 200);
-                response.put(
-                        "message",
-                        "Login success"
-                );
+                 System.out.println("==================================================");
+                 System.out.println("GENERATED JWT TOKEN FOR USER: " + existingUser.getEmail());
+                 System.out.println(token);
+                 System.out.println("==================================================");
 
-                response.put("token", token);
-                response.put("user", existingUser);
+                 response.put("code", 200);
+                 response.put(
+                         "message",
+                         "Login success"
+                 );
+
+                 response.put("token", token);
+                 response.put("user", existingUser);
             }
 
         } catch (Exception e) {

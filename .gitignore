@@ -1,5 +1,5 @@
 .metadata/
-frontend_V3/
+frontend_V4/
 **/.DS_Store
 **/target/
 **/venv/
@@ -7,3 +7,5 @@ frontend_V3/
 **/.vscode/
 **/.settings/
 *.zip
+**/node_modules/
+**/.env

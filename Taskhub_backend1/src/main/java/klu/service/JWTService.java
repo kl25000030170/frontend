@@ -21,12 +21,16 @@ public class JWTService {
             );
 
     public String generateToken(
-            String email
+            String email,
+            int id,
+            int role
     ) {
 
         return Jwts.builder()
 
                 .setSubject(email)
+                .claim("crid", id)
+                .claim("role", role)
 
                 .setIssuedAt(
                         new Date()

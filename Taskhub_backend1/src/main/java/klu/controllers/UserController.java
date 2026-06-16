@@ -18,7 +18,7 @@ import klu.service.JWTService;
 
 @RestController
 @RequestMapping("/authservice")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "*")
 public class UserController {
 
     @Autowired
@@ -156,6 +156,66 @@ public class UserController {
                 response.put("code", 404);
                 response.put("message", "User not found");
             }
+        } catch (Exception e) {
+            response.put("code", 500);
+            response.put("message", e.getMessage());
+        }
+        return response;
+    }
+
+    @GetMapping("/searchuser/{query}")
+    public Map<String, Object> searchUser(@PathVariable String query) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            List<Users> users = userRepository.findByFullnameContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query);
+            response.put("code", 200);
+            response.put("users", users);
+        } catch (Exception e) {
+            response.put("code", 500);
+            response.put("message", e.getMessage());
+        }
+        return response;
+    }
+
+    @GetMapping("/profile")
+    public Map<String, Object> getProfile(@RequestHeader(value = "Token", required = false) String token) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            if (token == null || token.isEmpty()) {
+                response.put("code", 401);
+                response.put("message", "Token missing");
+                return response;
+            }
+            String email = jwtService.extractEmail(token);
+            Users user = userRepository.findByEmail(email);
+            if (user == null) {
+                response.put("code", 404);
+                response.put("message", "User not found");
+                return response;
+            }
+
+            String rolename = "User";
+            try {
+                rolename = jdbcTemplate.queryForObject(
+                    "SELECT rolename FROM roles WHERE role = ?",
+                    String.class,
+                    user.getRole()
+                );
+            } catch (Exception e) {
+                // fallback if role mapping query fails
+            }
+
+            Map<String, Object> userMap = new HashMap<>();
+            userMap.put("fullname", user.getFullname() != null ? user.getFullname() : user.getEmail().split("@")[0]);
+            userMap.put("phone", user.getPhone());
+            userMap.put("email", user.getEmail());
+            userMap.put("role", user.getRole());
+
+            Map<String, Object> roleMap = new HashMap<>();
+            roleMap.put("rolename", rolename);
+
+            response.put("code", 200);
+            response.put("user", new Object[] { userMap, roleMap });
         } catch (Exception e) {
             response.put("code", 500);
             response.put("message", e.getMessage());
